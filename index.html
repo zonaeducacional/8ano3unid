@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jornada pelo Império: Aventura Interativa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+    /* Estilos com temática de época */
+        @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700&display=swap');
+
+        /* Definindo a paleta de cores e fontes */
+        :root {
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'Lora', serif;
+            --color-background: #f4f1ea; /* Um branco-gelo, como papel antigo */
+            --color-card: #fffef9; /* Um creme muito claro para os cards */
+            --color-ink: #4d4137; /* Tinta marrom escura para texto */
+            --color-heading: #2c251e; /* Tinta mais escura para títulos */
+            --color-imperial-green: #0a4629; /* Verde escuro da casa de Bragança */
+            --color-imperial-gold: #b58c4c; /* Dourado envelhecido */
+            --color-muted-red: #9e4747; /* Vermelho sóbrio para logout */
+            --shadow-color: rgba(100, 80, 50, 0.15); /* Sombra mais quente */
+        }
+
+        body {
+            background-color: var(--color-background);
+            font-family: var(--font-body);
+            color: var(--color-ink);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-heading);
+            color: var(--color-heading);
+        }
+        
+        /* Ajustes nos componentes Tailwind */
+        .bg-white {
+            background-color: var(--color-card) !important;
+        }
+        
+        .shadow-lg {
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+
+        .border-gray-300 {
+            border-color: #dcd1c2; /* Borda em tom de sépia */
+        }
+
+        .focus\:ring-blue-500:focus {
+            --tw-ring-color: var(--color-imperial-gold);
+        }
+
+        /* Botão principal */
+        .bg-slate-700 {
+            background-color: var(--color-imperial-green) !important;
+            transition: background-color 0.3s;
+        }
+        .bg-slate-700:hover {
+            background-color: #07311d !important;
+        }
+
+        /* Header e Navegação */
+        .bg-slate-800 {
+             background-color: var(--color-imperial-green) !important;
+        }
+
+        .nav-link.text-blue-600 {
+            color: var(--color-imperial-gold) !important;
+            border-color: var(--color-imperial-gold) !important;
+        }
+        .nav-link.text-gray-500 {
+            color: var(--color-ink);
+        }
+        .nav-link.text-gray-500:hover {
+            color: var(--color-imperial-gold);
+            border-color: #e4dcd0;
+        }
+        
+        /* Botão de Logout */
+        .bg-red-600 {
+            background-color: var(--color-muted-red) !important;
+        }
+        .bg-red-600:hover {
+            background-color: #7a3232 !important;
+        }
+
+        /* Quiz */
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+            border-color: #dcd1c2;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            border-color: var(--color-imperial-gold);
+        }
+        .correct {
+            background-color: #607f68 !important; /* Verde vintage */
+            color: white;
+            border-color: #4a6351;
+        }
+        .incorrect {
+            background-color: var(--color-muted-red) !important; /* Vermelho vintage */
+            color: white;
+            border-color: #7a3232;
+        }
+
+        /* Conquistas */
+        .bg-yellow-200 {
+            background-color: #f3e9d3 !important;
+            color: var(--color-heading) !important;
+            border: 1px solid #e0cdaf;
+        }
+        .bg-gray-200 {
+            background-color: #e8e3d9 !important;
+        }
+
+        /* Jogo de Decisão */
+        .bg-green-600 {
+             background-color: #607f68 !important;
+        }
+        .bg-green-600:hover {
+             background-color: #4a6351 !important;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gray-100 p-4">
+        <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg">
+            <h1 class="text-3xl font-bold text-center text-slate-700 mb-2">Jornada pelo Império</h1>
+            <p class="text-center text-gray-600 mb-6">Uma aventura interativa pela História do Brasil</p>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="student-name" class="block text-sm font-medium text-gray-700 mb-1">Seu Nome:</label>
+                    <input type="text" id="student-name" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Senha de Acesso:</label>
+                    <input type="password" id="password" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full bg-slate-700 text-white py-2 rounded-md hover:bg-slate-800 transition duration-300 font-semibold">Entrar na Aventura</button>
+                <p id="login-error" class="text-red-500 text-sm mt-2 text-center"></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden">
+        <header class="bg-slate-800 text-white shadow-md p-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Jornada pelo Império</h1>
+            <div>
+                <span id="welcome-message" class="mr-4"></span>
+                <button id="logout-button" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-sm">Sair</button>
+            </div>
+        </header>
+
+        <nav class="bg-white shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-center h-16">
+                    <div class="flex space-x-8">
+                        <button data-target="home" class="nav-link border-b-2 border-blue-500 text-blue-600 inline-flex items-center px-1 pt-1 text-sm font-medium">Início</button>
+                        <button data-target="library" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Biblioteca</button>
+                        <button data-target="gallery" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Galeria</button>
+                        <button data-target="decision-game" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Decisão Histórica</button>
+                        <button data-target="puzzle" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Linha do Tempo</button>
+                        <button data-target="quiz" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Quiz</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <div id="home-section" class="content-section p-6 bg-white rounded-lg shadow">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Bem-vindo(a), Aventureiro(a)!</h2>
+                <p class="text-lg text-gray-600 mb-6">Você está prestes a embarcar em uma jornada pelo conturbado e fascinante século XIX brasileiro. Explore os conteúdos, tome decisões históricas, resolva desafios e teste seus conhecimentos!</p>
+                
+                <div class="mt-8">
+                    <h3 class="text-2xl font-bold text-gray-700 mb-3">Aventureiros que já exploraram esta jornada:</h3>
+                    <div id="student-list" class="bg-gray-50 p-4 rounded-md max-h-48 overflow-y-auto">
+                        <p class="text-gray-500">Carregando lista de alunos...</p>
+                    </div>
+                </div>
+
+                <div id="achievements-container" class="mt-8">
+                    <h3 class="text-2xl font-bold text-gray-700 mb-3">Suas Conquistas</h3>
+                    <div id="achievements-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                        </div>
+                </div>
+            </div>
+
+            <div id="library-section" class="content-section hidden p-6 bg-white rounded-lg shadow space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">O Primeiro Reinado e seus Desafios (1822-1831)</h2>
+                    <p>Após a Independência, o Brasil enfrentou o desafio de se construir como nação. D. Pedro I, de perfil autoritário, dissolveu a Assembleia Constituinte e outorgou a Constituição de 1824. Este documento, embora trouxesse alguns direitos, era extremamente centralizador, criando o "Poder Moderador", que dava plenos poderes ao imperador. Essa centralização gerou forte oposição nas províncias, culminando na Confederação do Equador em Pernambuco (1824), uma revolta republicana e separatista duramente reprimida.</p>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">O Período Regencial (1831-1840)</h2>
+                    <p>Com a abdicação de D. Pedro I, o Brasil foi governado por regentes, já que seu filho era menor de idade. Foi um período de intensa disputa política e instabilidade. O Ato Adicional de 1834 representou um "avanço liberal", dando mais autonomia às províncias. No entanto, essa autonomia, somada à crise econômica e social, foi o estopim para uma série de revoltas que quase fragmentaram o país: Cabanagem (Pará), Balaiada (Maranhão), Sabinada (Bahia) e a mais longa de todas, a Guerra dos Farrapos (Rio Grande do Sul).</p>
+                </div>
+                 <div>
+                    <h2 class="text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">O Segundo Reinado (1840-1889)</h2>
+                    <p>Para conter as revoltas, as elites políticas se uniram no chamado "Regresso Conservador", centralizando novamente o poder. Anteciparam a maioridade do jovem imperador com o "Golpe da Maioridade", e D. Pedro II assumiu o trono aos 14 anos. Seu longo reinado foi marcado por uma relativa estabilidade política, sustentada pelo "parlamentarismo às avessas", onde o Imperador (com o Poder Moderador) controlava os gabinetes ministeriais dos Partidos Liberal e Conservador. A economia prosperou com o auge do café, primeiro no Vale do Paraíba (com mão de obra escrava) e depois se expandindo para o Oeste Paulista, já com o uso de imigrantes europeus. O período também viu surtos de modernização, como a Era Mauá. No entanto, a base do Império começou a ruir com a Guerra do Paraguai, que fortaleceu o Exército e o tornou um ator político. A abolição da escravatura (1888) retirou o apoio dos cafeicultores escravocratas, e o crescimento das ideias republicanas e positivistas selaram o fim da monarquia em 1889.</p>
+                </div>
+            </div>
+
+            <div id="gallery-section" class="content-section hidden p-6 bg-white rounded-lg shadow">
+                 <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Galeria de Imagens e Documentos</h2>
+                <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5f/DpedroI-brasil-full.jpg" alt="D. Pedro I" class="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity">
+                        <div class="p-4">
+                            <h3 class="font-semibold">D. Pedro I</h3>
+                            <p class="text-sm text-gray-600">O primeiro Imperador do Brasil, figura centralizadora e controversa.</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e9/MuseuJulio11.jpg" alt="Guerra dos Farrapos" class="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity">
+                        <div class="p-4">
+                            <h3 class="font-semibold">Guerra dos Farrapos</h3>
+                            <p class="text-sm text-gray-600">A mais longa revolta regencial, ocorrida no sul do Brasil.</p>
+                        </div>
+                    </div>
+                     <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c6/Pedro_II_of_Brazil_by_Nadar.jpg" alt="D. Pedro II" class="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity">
+                        <div class="p-4">
+                            <h3 class="font-semibold">D. Pedro II</h3>
+                            <p class="text-sm text-gray-600">O segundo e último imperador, cujo reinado durou quase 50 anos.</p>
+                        </div>
+                    </div>
+                     <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/e/eb/Bar%C3%A3o_de_Mau%C3%A1_-_Litografia.jpg" alt="Barão de Mauá" class="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity">
+                        <div class="p-4">
+                            <h3 class="font-semibold">Barão de Mauá</h3>
+                            <p class="text-sm text-gray-600">Símbolo da modernização e industrialização no Segundo Reinado.</p>
+                        </div>
+                    </div>
+                     <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/3/3d/200_anos_do_Senado_Federal_%2853452722362%29.jpg" alt="Assinatura da Lei Áurea" class="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity">
+                        <div class="p-4">
+                            <h3 class="font-semibold">Assinatura da Lei Áurea</h3>
+                            <p class="text-sm text-gray-600">Documento que aboliu a escravidão em 1888, assinado pela Princesa Isabel.</p>
+                        </div>
+                    </div>
+                     <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/b/b7/Proclama%C3%A7%C3%A3o_da_Rep%C3%BAblica_by_Benedito_Calixto_1893.jpg" alt="Proclamação da República" class="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity">
+                        <div class="p-4">
+                            <h3 class="font-semibold">Proclamação da República</h3>
+                            <p class="text-sm text-gray-600">O fim do Império e o início da República, em 15 de novembro de 1889.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="decision-game-section" class="content-section hidden p-6 bg-white rounded-lg shadow">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Decisão Histórica: O Destino da Constituição</h2>
+                <p class="text-lg text-gray-600 mb-6">Você é um conselheiro de D. Pedro I em 1823. A Assembleia Constituinte, eleita para criar a primeira Constituição do Brasil, propõe um texto que limita fortemente seus poderes, colocando o Imperador abaixo da Assembleia. O que você aconselha D. Pedro I a fazer?</p>
+                
+                <div id="decision-choices" class="flex flex-col md:flex-row gap-4">
+                    <button onclick="handleDecision('accept')" class="w-full bg-green-600 text-white p-4 rounded-lg hover:bg-green-700 transition">
+                        <strong class="block text-xl">Aceitar a Constituição</strong>
+                        <span class="text-sm">Aconselhar o Imperador a aceitar a decisão da Assembleia para evitar uma crise política e fortalecer a legitimidade do novo Império.</span>
+                    </button>
+                    <button onclick="handleDecision('dissolve')" class="w-full bg-red-600 text-white p-4 rounded-lg hover:bg-red-700 transition">
+                        <strong class="block text-xl">Dissolver a Assembleia</strong>
+                        <span class="text-sm">Aconselhar o Imperador a usar sua força militar para fechar a Assembleia e criar sua própria Constituição, garantindo um poder central forte.</span>
+                    </button>
+                </div>
+
+                <div id="decision-consequence" class="mt-8">
+                    <div id="accept-result" class="hidden bg-gray-50 p-4 rounded-md border-l-4 border-gray-400">
+                        <h3 class="font-bold text-xl mb-2">Consequência: Um Império Parlamentar</h3>
+                        <p><strong>Resultado Hipotético:</strong> Ao aceitar, D. Pedro I estabeleceria um governo mais liberal, semelhante a uma monarquia parlamentar. Isso poderia ter evitado revoltas como a Confederação do Equador, mas também poderia ter levado a uma maior instabilidade, com disputas constantes entre o Imperador e o Legislativo, talvez até enfraquecendo a unidade do Brasil.</p>
+                    </div>
+                    <div id="dissolve-result" class="hidden bg-yellow-50 p-4 rounded-md border-l-4 border-yellow-400">
+                        <h3 class="font-bold text-xl mb-2">Consequência: O Caminho da Centralização</h3>
+                        <p><strong>Resultado Histórico:</strong> D. Pedro I seguiu este conselho. Ele fechou a Assembleia na "Noite da Agonia" e, em 1824, outorgou sua própria Constituição. Isso criou o Poder Moderador, que lhe deu controle quase absoluto. O resultado foi um governo centralizado que gerou forte oposição nas províncias e foi a causa direta da Confederação do Equador. <strong><span class="text-yellow-700">Conquista Desbloqueada: O Poder Moderador!</span></strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="puzzle-section" class="content-section hidden p-6 bg-white rounded-lg shadow">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Desafio: A Linha do Tempo Imperial</h2>
+                <p class="text-gray-600 mb-6">Arraste e solte os eventos na ordem cronológica correta para montar a linha do tempo do Brasil Imperial.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div id="events-pool" class="bg-gray-100 p-4 rounded-lg space-y-3">
+                        <h3 class="font-bold mb-2">Eventos Históricos:</h3>
+                        <div id="event3" draggable="true" data-order="3" class="event-item bg-white p-3 rounded shadow-sm cursor-grab">Golpe da Maioridade</div>
+                        <div id="event1" draggable="true" data-order="1" class="event-item bg-white p-3 rounded shadow-sm cursor-grab">Independência do Brasil</div>
+                        <div id="event5" draggable="true" data-order="5" class="event-item bg-white p-3 rounded shadow-sm cursor-grab">Lei Áurea</div>
+                        <div id="event2" draggable="true" data-order="2" class="event-item bg-white p-3 rounded shadow-sm cursor-grab">Abdicação de D. Pedro I</div>
+                        <div id="event4" draggable="true" data-order="4" class="event-item bg-white p-3 rounded shadow-sm cursor-grab">Guerra do Paraguai</div>
+                    </div>
+                    
+                    <div id="timeline" class="bg-blue-50 p-4 rounded-lg">
+                        <h3 class="font-bold mb-2">Linha do Tempo:</h3>
+                        <div data-order="1" class="drop-zone border-2 border-dashed border-gray-400 p-3 rounded mb-3 min-h-[60px]">1º Evento</div>
+                        <div data-order="2" class="drop-zone border-2 border-dashed border-gray-400 p-3 rounded mb-3 min-h-[60px]">2º Evento</div>
+                        <div data-order="3" class="drop-zone border-2 border-dashed border-gray-400 p-3 rounded mb-3 min-h-[60px]">3º Evento</div>
+                        <div data-order="4" class="drop-zone border-2 border-dashed border-gray-400 p-3 rounded mb-3 min-h-[60px]">4º Evento</div>
+                        <div data-order="5" class="drop-zone border-2 border-dashed border-gray-400 p-3 rounded min-h-[60px]">5º Evento</div>
+                    </div>
+                </div>
+                <div class="text-center mt-6">
+                    <button id="check-puzzle-button" class="bg-slate-700 text-white px-6 py-2 rounded-md hover:bg-slate-800">Verificar Ordem</button>
+                    <p id="puzzle-feedback" class="mt-4 font-semibold"></p>
+                </div>
+            </div>
+
+            <div id="quiz-section" class="content-section hidden p-6">
+                <div id="quiz-container" class="w-full max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+                    <div id="question-area">
+                        <p id="question-counter" class="text-sm text-gray-500 mb-2"></p>
+                        <h2 id="question-text" class="text-2xl font-semibold text-gray-800 mb-6"></h2>
+                        <div id="options-container" class="space-y-4"></div>
+                        <div id="explanation-area" class="mt-6 text-sm p-4 rounded-md bg-gray-50 border border-gray-200 hidden"></div>
+                    </div>
+                    <div id="score-area" class="hidden text-center">
+                        <h2 class="text-3xl font-bold text-slate-700 mb-4">Quiz Finalizado!</h2>
+                        <p id="score-text" class="text-lg text-gray-600 mb-6"></p>
+                        <button id="restart-quiz-button" class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition">Tentar Novamente</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="image-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50 transition-opacity duration-300">
+        <span id="close-modal" class="absolute top-4 right-6 text-white text-5xl font-bold cursor-pointer hover:text-gray-300">&times;</span>
+        <img id="modal-image" src="" alt="Imagem Ampliada" class="max-w-[90vw] max-h-[90vh] rounded-lg shadow-xl">
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- CONFIGURAÇÃO JSONBIN.IO ---
+        const JSONBIN_API_KEY = '$2a$10$R2BGtzfNrVQDNBk5q9crX.Kfm0FtiVW/EgjUTpqweX7mAnHbMEvZ.';
+        const JSONBIN_BIN_ID = '68c70e8bd0ea881f407dd52a';
+        const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
+        // --- ELEMENTOS DO DOM ---
+        const loginScreen = document.getElementById('login-screen');
+        const mainApp = document.getElementById('main-app');
+        const loginForm = document.getElementById('login-form');
+        const studentNameInput = document.getElementById('student-name');
+        const passwordInput = document.getElementById('password');
+        const loginError = document.getElementById('login-error');
+        const welcomeMessage = document.getElementById('welcome-message');
+        const logoutButton = document.getElementById('logout-button');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const contentSections = document.querySelectorAll('.content-section');
+        const studentListDiv = document.getElementById('student-list');
+
+        let currentUser = null;
+        let studentList = [];
+
+        // --- SISTEMA DE CONQUISTAS ---
+        const achievements = {
+            welcome: { title: "Aventureiro Iniciante", desc: "Fez login pela primeira vez.", unlocked: false, icon: "🚀" },
+            historian: { title: "O Poder Moderador", desc: "Tomou a decisão histórica correta.", unlocked: false, icon: "👑" },
+            puzzle_master: { title: "Senhor do Tempo", desc: "Resolveu a linha do tempo.", unlocked: false, icon: "⏳" },
+            quiz_master: { title: "Mestre do Quiz", desc: "Acertou todas as perguntas.", unlocked: false, icon: "🎓" }
+        };
+
+        // --- LÓGICA DE LOGIN ---
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = studentNameInput.value.trim();
+            const password = passwordInput.value;
+            
+            if (password === 'janu2025') {
+                currentUser = name;
+                loginScreen.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                welcomeMessage.textContent = `Olá, ${currentUser}!`;
+                
+                unlockAchievement('welcome');
+                await loadAndRegisterStudent();
+                showSection('home');
+            } else {
+                loginError.textContent = 'Senha incorreta. Tente novamente.';
+                passwordInput.value = '';
+            }
+        });
+
+        logoutButton.addEventListener('click', () => {
+            currentUser = null;
+            mainApp.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+            studentNameInput.value = '';
+            passwordInput.value = '';
+            loginError.textContent = '';
+        });
+
+        // --- LÓGICA DE NAVEGAÇÃO ---
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                const targetId = link.getAttribute('data-target');
+                showSection(targetId);
+            });
+        });
+
+        function showSection(targetId) {
+            contentSections.forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(`${targetId}-section`).classList.remove('hidden');
+
+            navLinks.forEach(link => {
+                const linkTarget = link.getAttribute('data-target');
+                if (linkTarget === targetId) {
+                    link.classList.remove('border-transparent', 'text-gray-500');
+                    link.classList.add('border-blue-500', 'text-blue-600');
+                } else {
+                    link.classList.remove('border-blue-500', 'text-blue-600');
+                    link.classList.add('border-transparent', 'text-gray-500');
+                }
+            });
+
+            if (targetId === 'quiz') startQuiz();
+        }
+
+        // --- LÓGICA DE REGISTRO DE ALUNOS (JSONBIN) ---
+        async function loadAndRegisterStudent() {
+            try {
+                const response = await fetch(`${JSONBIN_URL}/latest`, {
+                    headers: { 'X-Master-Key': JSONBIN_API_KEY }
+                });
+                if (!response.ok) throw new Error('Falha ao carregar dados dos alunos.');
+                
+                const data = await response.json();
+                studentList = data.record || [];
+
+                if (currentUser && !studentList.includes(currentUser)) {
+                    studentList.push(currentUser);
+                    await fetch(JSONBIN_URL, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Master-Key': JSONBIN_API_KEY
+                        },
+                        body: JSON.stringify(studentList)
+                    });
+                }
+            } catch (error) {
+                console.error('Erro no JSONBin:', error);
+                studentListDiv.innerHTML = '<p class="text-red-500">Erro ao carregar a lista de alunos.</p>';
+            }
+            displayStudents();
+        }
+
+        function displayStudents() {
+            studentListDiv.innerHTML = '';
+            if (studentList.length > 0) {
+                const list = document.createElement('ul');
+                list.className = 'list-disc list-inside text-gray-700';
+                studentList.forEach(name => {
+                    const item = document.createElement('li');
+                    item.textContent = name;
+                    list.appendChild(item);
+                });
+                studentListDiv.appendChild(list);
+            } else {
+                 studentListDiv.innerHTML = '<p class="text-gray-500">Nenhum aluno acessou ainda.</p>';
+            }
+        }
+
+        // --- LÓGICA DO JOGO DE DECISÃO (RPG) ---
+        window.handleDecision = function(choice) {
+            document.getElementById('decision-choices').classList.add('hidden');
+            if (choice === 'accept') {
+                document.getElementById('accept-result').classList.remove('hidden');
+            } else {
+                document.getElementById('dissolve-result').classList.remove('hidden');
+                unlockAchievement('historian');
+            }
+        }
+        
+        // --- LÓGICA DO QUEBRA-CABEÇA (LINHA DO TEMPO) ---
+        const eventItems = document.querySelectorAll('.event-item');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        let draggedItem = null;
+
+        eventItems.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                draggedItem = e.target;
+                setTimeout(() => e.target.classList.add('dragging'), 0);
+            });
+            item.addEventListener('dragend', () => draggedItem.classList.remove('dragging'));
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+            zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                if (zone.children.length > 0) {
+                    document.getElementById('events-pool').appendChild(zone.firstElementChild);
+                }
+                zone.appendChild(draggedItem);
+            });
+        });
+
+        document.getElementById('check-puzzle-button').addEventListener('click', () => {
+            let correct = true;
+            const feedback = document.getElementById('puzzle-feedback');
+            
+            dropZones.forEach(zone => {
+                const item = zone.querySelector('.event-item');
+                zone.style.borderColor = (!item || item.dataset.order !== zone.dataset.order) ? '#ef4444' : '#22c55e';
+                if (!item || item.dataset.order !== zone.dataset.order) correct = false;
+            });
+
+            if (correct) {
+                feedback.textContent = 'Parabéns! A ordem está correta!';
+                feedback.className = 'mt-4 font-semibold text-green-600';
+                unlockAchievement('puzzle_master');
+            } else {
+                feedback.textContent = 'Ainda não está correto. Tente novamente!';
+                feedback.className = 'mt-4 font-semibold text-red-600';
+            }
+        });
+
+        // --- LÓGICA DE CONQUISTAS ---
+        function unlockAchievement(id) {
+            if (achievements[id] && !achievements[id].unlocked) {
+                achievements[id].unlocked = true;
+                displayAchievements();
+            }
+        }
+
+        function displayAchievements() {
+            const listContainer = document.getElementById('achievements-list');
+            listContainer.innerHTML = '';
+            for (const id in achievements) {
+                const ach = achievements[id];
+                const achElement = document.createElement('div');
+                achElement.className = `p-3 rounded-lg text-center ${ach.unlocked ? 'bg-yellow-200 text-yellow-800' : 'bg-gray-200 text-gray-500'}`;
+                achElement.innerHTML = `
+                    <div class="text-3xl">${ach.unlocked ? ach.icon : '❓'}</div>
+                    <div class="font-bold text-sm mt-1">${ach.title}</div>
+                    ${ach.unlocked ? `<div class="text-xs">${ach.desc}</div>` : ''}
+                `;
+                listContainer.appendChild(achElement);
+            }
+        }
+
+        // --- LÓGICA DO QUIZ ---
+        const quizQuestions = [
+            { question: "Qual foi o principal motivo para a outorga da Constituição de 1824 por D. Pedro I?", options: ["O desejo das províncias por mais autonomia.", "A necessidade de agradar os liberais.", "O caráter centralizador e autoritário do Imperador.", "A influência da Constituição dos Estados Unidos."], answer: 2, explanation: "D. Pedro I dissolveu a Assembleia Constituinte e impôs uma Constituição que criava o Poder Moderador, garantindo seu controle." },
+            { question: "A Confederação do Equador foi uma reação a qual característica do Primeiro Reinado?", options: ["À crise do café.", "À centralização política imposta pela Constituição de 1824.", "À Guerra da Cisplatina.", "À política de imigração."], answer: 1, explanation: "A Confederação do Equador foi uma revolta contra o autoritarismo e a centralização do poder de D. Pedro I." },
+            { question: "O Ato Adicional de 1834, durante o Período Regencial, é considerado um:", options: ["Avanço liberal, dando mais autonomia às províncias.", "Regresso conservador, centralizando o poder.", "Decreto que abolia o tráfico de escravos.", "Documento que declarava guerra ao Paraguai."], answer: 0, explanation: "O Ato Adicional de 1834 foi uma medida de caráter liberal que criou as Assembleias Legislativas Provinciais." },
+            { question: "Qual das seguintes revoltas NÃO ocorreu durante o Período Regencial?", options: ["Cabanagem", "Guerra de Canudos", "Farroupilha", "Balaiada"], answer: 1, explanation: "A Guerra de Canudos ocorreu no período Republicano, no final do século XIX." },
+            { question: "O 'Golpe da Maioridade' em 1840 teve como objetivo principal:", options: ["Abolir a escravidão no Brasil.", "Iniciar a Guerra do Paraguai.", "Estabilizar o país, pondo fim às revoltas regenciais.", "Proclamar a República."], answer: 2, explanation: "As elites anteciparam a maioridade de D. Pedro II para restaurar a autoridade central e conter as revoltas." },
+            { question: "A principal fonte de riqueza do Brasil durante o Segundo Reinado foi:", options: ["A mineração de ouro.", "A produção de açúcar.", "A extração de pau-brasil.", "A exportação de café."], answer: 3, explanation: "O café foi o 'ouro verde' do Segundo Reinado, sustentando a economia do Império." },
+            { question: "A Lei Eusébio de Queirós, de 1850, determinou:", options: ["A liberdade dos filhos de escravos (Ventre Livre).", "A proibição definitiva do tráfico negreiro para o Brasil.", "A abolição total da escravatura.", "A proibição da escravidão indígena."], answer: 1, explanation: "A Lei Eusébio de Queirós foi um marco crucial no processo abolicionista, pois proibiu o tráfico de africanos escravizados para o Brasil." },
+            { question: "Qual foi a principal consequência da Guerra do Paraguai para a política interna do Brasil?", options: ["O enfraquecimento da economia do café.", "A diminuição do território brasileiro.", "O fortalecimento do Exército como ator político.", "A imediata Proclamação da República."], answer: 2, explanation: "O Exército saiu da guerra muito maior e com novas ideias, tornando-se uma força política decisiva na crise do Império." },
+            { question: "A partilha da África e da Ásia pelas potências europeias no final do século XIX está relacionada ao fenômeno do:", options: ["Globalização", "Mercantilismo", "Imperialismo", "Iluminismo"], answer: 2, explanation: "O Imperialismo foi o processo de expansão e dominação europeia sobre outros continentes, motivado pela Segunda Revolução Industrial." },
+            { question: "Qual destes fatores NÃO contribuiu diretamente para a Queda da Monarquia em 1889?", options: ["A Questão Militar", "A Questão Religiosa", "A Questão Abolicionista", "A Revolução Francesa"], answer: 3, explanation: "Os fatores diretos e imediatos foram as questões Militar, Religiosa e Abolicionista, que erodiram a base de apoio do Império." }
+        ];
+        
+        let currentQuestionIndex = 0, score = 0, questionsOrder = [];
+        const questionArea = document.getElementById('question-area'), scoreArea = document.getElementById('score-area'), questionCounter = document.getElementById('question-counter'), questionText = document.getElementById('question-text'), optionsContainer = document.getElementById('options-container'), explanationArea = document.getElementById('explanation-area'), scoreText = document.getElementById('score-text'), restartQuizButton = document.getElementById('restart-quiz-button');
+        
+        function startQuiz() {
+            currentQuestionIndex = 0; score = 0; questionsOrder = [...quizQuestions.keys()].sort(() => Math.random() - 0.5);
+            questionArea.classList.remove('hidden'); scoreArea.classList.add('hidden'); displayQuestion();
+        }
+
+        function displayQuestion() {
+            explanationArea.classList.add('hidden');
+            const question = quizQuestions[questionsOrder[currentQuestionIndex]];
+            questionCounter.textContent = `Pergunta ${currentQuestionIndex + 1} de ${quizQuestions.length}`;
+            questionText.textContent = question.question;
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option; button.dataset.index = index;
+                button.className = 'w-full text-left p-4 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 quiz-option';
+                button.addEventListener('click', selectAnswer); optionsContainer.appendChild(button);
+            });
+        }
+        
+        function selectAnswer(e) {
+            const selectedButton = e.target;
+            const question = quizQuestions[questionsOrder[currentQuestionIndex]];
+            
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if (parseInt(button.dataset.index) === question.answer) button.classList.add('correct');
+            });
+            
+            if (parseInt(selectedButton.dataset.index) === question.answer) {
+                score++; selectedButton.classList.add('correct');
+            } else {
+                selectedButton.classList.add('incorrect');
+            }
+            explanationArea.innerHTML = `<p class="font-semibold">Justificativa:</p><p>${question.explanation}</p>`;
+            explanationArea.classList.remove('hidden');
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                (currentQuestionIndex < quizQuestions.length) ? displayQuestion() : showFinalScore();
+            }, 3000);
+        }
+
+        function showFinalScore() {
+            questionArea.classList.add('hidden');
+            scoreArea.classList.remove('hidden');
+            scoreText.textContent = `Você acertou ${score} de ${quizQuestions.length} perguntas!`;
+            if (score === quizQuestions.length) unlockAchievement('quiz_master');
+        }
+
+        restartQuizButton.addEventListener('click', startQuiz);
+        
+        // --- LÓGICA DO MODAL DA GALERIA ---
+        const imageModal = document.getElementById('image-modal');
+        const modalImage = document.getElementById('modal-image');
+        const closeModal = document.getElementById('close-modal');
+        const galleryGrid = document.getElementById('gallery-grid');
+
+        galleryGrid.addEventListener('click', (e) => {
+            if (e.target.tagName === 'IMG') {
+                modalImage.src = e.target.src;
+                imageModal.classList.remove('hidden');
+            }
+        });
+
+        function hideModal() {
+            imageModal.classList.add('hidden');
+            modalImage.src = "";
+        }
+
+        closeModal.addEventListener('click', hideModal);
+
+        imageModal.addEventListener('click', (e) => {
+            if (e.target === imageModal) {
+                hideModal();
+            }
+        });
+        
+        // Chamada inicial para mostrar as conquistas
+        displayAchievements();
+    });
+    </script>
+</body>
+</html>
