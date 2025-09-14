@@ -6,21 +6,20 @@
     <title>Jornada pelo Império: Aventura Interativa</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-    /* Estilos com temática de época */
+    /* Estilos com temática de época (sem alterações) */
         @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700&display=swap');
 
-        /* Definindo a paleta de cores e fontes */
         :root {
             --font-heading: 'Playfair Display', serif;
             --font-body: 'Lora', serif;
-            --color-background: #f4f1ea; /* Um branco-gelo, como papel antigo */
-            --color-card: #fffef9; /* Um creme muito claro para os cards */
-            --color-ink: #4d4137; /* Tinta marrom escura para texto */
-            --color-heading: #2c251e; /* Tinta mais escura para títulos */
-            --color-imperial-green: #0a4629; /* Verde escuro da casa de Bragança */
-            --color-imperial-gold: #b58c4c; /* Dourado envelhecido */
-            --color-muted-red: #9e4747; /* Vermelho sóbrio para logout */
-            --shadow-color: rgba(100, 80, 50, 0.15); /* Sombra mais quente */
+            --color-background: #f4f1ea;
+            --color-card: #fffef9;
+            --color-ink: #4d4137;
+            --color-heading: #2c251e;
+            --color-imperial-green: #0a4629;
+            --color-imperial-gold: #b58c4c;
+            --color-muted-red: #9e4747;
+            --shadow-color: rgba(100, 80, 50, 0.15);
         }
 
         body {
@@ -34,7 +33,6 @@
             color: var(--color-heading);
         }
         
-        /* Ajustes nos componentes Tailwind */
         .bg-white {
             background-color: var(--color-card) !important;
         }
@@ -44,14 +42,13 @@
         }
 
         .border-gray-300 {
-            border-color: #dcd1c2; /* Borda em tom de sépia */
+            border-color: #dcd1c2;
         }
 
         .focus\:ring-blue-500:focus {
             --tw-ring-color: var(--color-imperial-gold);
         }
 
-        /* Botão principal */
         .bg-slate-700 {
             background-color: var(--color-imperial-green) !important;
             transition: background-color 0.3s;
@@ -60,9 +57,8 @@
             background-color: #07311d !important;
         }
 
-        /* Header e Navegação */
         .bg-slate-800 {
-             background-color: var(--color-imperial-green) !important;
+            background-color: var(--color-imperial-green) !important;
         }
 
         .nav-link.text-blue-600 {
@@ -77,7 +73,6 @@
             border-color: #e4dcd0;
         }
         
-        /* Botão de Logout */
         .bg-red-600 {
             background-color: var(--color-muted-red) !important;
         }
@@ -85,7 +80,6 @@
             background-color: #7a3232 !important;
         }
 
-        /* Quiz */
         .quiz-option {
             transition: all 0.2s ease-in-out;
             border-color: #dcd1c2;
@@ -96,17 +90,16 @@
             border-color: var(--color-imperial-gold);
         }
         .correct {
-            background-color: #607f68 !important; /* Verde vintage */
+            background-color: #607f68 !important;
             color: white;
             border-color: #4a6351;
         }
         .incorrect {
-            background-color: var(--color-muted-red) !important; /* Vermelho vintage */
+            background-color: var(--color-muted-red) !important;
             color: white;
             border-color: #7a3232;
         }
 
-        /* Conquistas */
         .bg-yellow-200 {
             background-color: #f3e9d3 !important;
             color: var(--color-heading) !important;
@@ -116,12 +109,11 @@
             background-color: #e8e3d9 !important;
         }
 
-        /* Jogo de Decisão */
         .bg-green-600 {
-             background-color: #607f68 !important;
+            background-color: #607f68 !important;
         }
         .bg-green-600:hover {
-             background-color: #4a6351 !important;
+            background-color: #4a6351 !important;
         }
     </style>
 </head>
@@ -147,18 +139,18 @@
     </div>
 
     <div id="main-app" class="hidden">
-        <header class="bg-slate-800 text-white shadow-md p-4 flex justify-between items-center">
-            <h1 class="text-2xl font-bold">Jornada pelo Império</h1>
-            <div>
-                <span id="welcome-message" class="mr-4"></span>
+        <header class="bg-slate-800 text-white shadow-md p-4 flex flex-wrap justify-between items-center gap-4">
+            <h1 class="text-xl sm:text-2xl font-bold">Jornada pelo Império</h1>
+            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                <span id="welcome-message"></span>
                 <button id="logout-button" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-sm">Sair</button>
             </div>
         </header>
 
         <nav class="bg-white shadow-sm">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-center h-16">
-                    <div class="flex space-x-8">
+                <div class="flex justify-center">
+                    <div class="flex flex-wrap justify-center gap-x-4 gap-y-2 sm:gap-x-6 lg:gap-x-8 py-4">
                         <button data-target="home" class="nav-link border-b-2 border-blue-500 text-blue-600 inline-flex items-center px-1 pt-1 text-sm font-medium">Início</button>
                         <button data-target="library" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Biblioteca</button>
                         <button data-target="gallery" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Galeria</button>
@@ -171,7 +163,7 @@
         </nav>
 
         <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-            <div id="home-section" class="content-section p-6 bg-white rounded-lg shadow">
+            <div id="home-section" class="content-section p-4 md:p-6 bg-white rounded-lg shadow">
                 <h2 class="text-3xl font-bold text-gray-800 mb-4">Bem-vindo(a), Aventureiro(a)!</h2>
                 <p class="text-lg text-gray-600 mb-6">Você está prestes a embarcar em uma jornada pelo conturbado e fascinante século XIX brasileiro. Explore os conteúdos, tome decisões históricas, resolva desafios e teste seus conhecimentos!</p>
                 
@@ -189,7 +181,7 @@
                 </div>
             </div>
 
-            <div id="library-section" class="content-section hidden p-6 bg-white rounded-lg shadow space-y-8">
+            <div id="library-section" class="content-section hidden p-4 md:p-6 bg-white rounded-lg shadow space-y-8">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">O Primeiro Reinado e seus Desafios (1822-1831)</h2>
                     <p>Após a Independência, o Brasil enfrentou o desafio de se construir como nação. D. Pedro I, de perfil autoritário, dissolveu a Assembleia Constituinte e outorgou a Constituição de 1824. Este documento, embora trouxesse alguns direitos, era extremamente centralizador, criando o "Poder Moderador", que dava plenos poderes ao imperador. Essa centralização gerou forte oposição nas províncias, culminando na Confederação do Equador em Pernambuco (1824), uma revolta republicana e separatista duramente reprimida.</p>
@@ -204,7 +196,7 @@
                 </div>
             </div>
 
-            <div id="gallery-section" class="content-section hidden p-6 bg-white rounded-lg shadow">
+            <div id="gallery-section" class="content-section hidden p-4 md:p-6 bg-white rounded-lg shadow">
                  <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Galeria de Imagens e Documentos</h2>
                 <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <div class="bg-gray-50 rounded-lg overflow-hidden shadow-sm">
@@ -252,7 +244,7 @@
                 </div>
             </div>
             
-            <div id="decision-game-section" class="content-section hidden p-6 bg-white rounded-lg shadow">
+            <div id="decision-game-section" class="content-section hidden p-4 md:p-6 bg-white rounded-lg shadow">
                 <h2 class="text-3xl font-bold text-gray-800 mb-4">Decisão Histórica: O Destino da Constituição</h2>
                 <p class="text-lg text-gray-600 mb-6">Você é um conselheiro de D. Pedro I em 1823. A Assembleia Constituinte, eleita para criar a primeira Constituição do Brasil, propõe um texto que limita fortemente seus poderes, colocando o Imperador abaixo da Assembleia. O que você aconselha D. Pedro I a fazer?</p>
                 
@@ -279,7 +271,7 @@
                 </div>
             </div>
 
-            <div id="puzzle-section" class="content-section hidden p-6 bg-white rounded-lg shadow">
+            <div id="puzzle-section" class="content-section hidden p-4 md:p-6 bg-white rounded-lg shadow">
                 <h2 class="text-3xl font-bold text-gray-800 mb-2">Desafio: A Linha do Tempo Imperial</h2>
                 <p class="text-gray-600 mb-6">Arraste e solte os eventos na ordem cronológica correta para montar a linha do tempo do Brasil Imperial.</p>
                 
@@ -308,8 +300,8 @@
                 </div>
             </div>
 
-            <div id="quiz-section" class="content-section hidden p-6">
-                <div id="quiz-container" class="w-full max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+            <div id="quiz-section" class="content-section hidden p-4 sm:p-6">
+                <div id="quiz-container" class="w-full max-w-2xl mx-auto bg-white p-6 md:p-8 rounded-xl shadow-lg">
                     <div id="question-area">
                         <p id="question-counter" class="text-sm text-gray-500 mb-2"></p>
                         <h2 id="question-text" class="text-2xl font-semibold text-gray-800 mb-6"></h2>
