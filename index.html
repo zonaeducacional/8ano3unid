@@ -15,7 +15,7 @@
             --color-background: #f4f1ea;
             --color-card: #fffef9;
             --color-ink: #4d4137;
-            --color-heading: #2c251e;
+            --color-heading: #2c251e; /* Cor escura padrão para títulos */
             --color-imperial-green: #0a4629;
             --color-imperial-gold: #b58c4c;
             --color-muted-red: #9e4747;
@@ -28,6 +28,7 @@
             color: var(--color-ink);
         }
 
+        /* Esta regra global afeta todos os H1, por isso precisamos ser específicos no HTML */
         h1, h2, h3, h4, h5, h6 {
             font-family: var(--font-heading);
             color: var(--color-heading);
@@ -140,7 +141,7 @@
 
     <div id="main-app" class="hidden">
         <header class="bg-slate-800 text-white shadow-md p-4 flex flex-wrap justify-between items-center gap-4">
-            <h1 class="text-xl sm:text-2xl font-bold">Jornada pelo Império</h1>
+            <h1 class="text-xl sm:text-2xl font-bold text-white">Jornada pelo Império</h1>
             <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                 <span id="welcome-message"></span>
                 <button id="logout-button" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-sm">Sair</button>
@@ -148,17 +149,13 @@
         </header>
 
         <nav class="bg-white shadow-sm">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-center">
-                    <div class="flex flex-wrap justify-center gap-x-4 gap-y-2 sm:gap-x-6 lg:gap-x-8 py-4">
-                        <button data-target="home" class="nav-link border-b-2 border-blue-500 text-blue-600 inline-flex items-center px-1 pt-1 text-sm font-medium">Início</button>
-                        <button data-target="library" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Biblioteca</button>
-                        <button data-target="gallery" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Galeria</button>
-                        <button data-target="decision-game" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Decisão Histórica</button>
-                        <button data-target="puzzle" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Linha do Tempo</button>
-                        <button data-target="quiz" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Quiz</button>
-                    </div>
-                </div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap justify-center gap-x-4 gap-y-2 sm:gap-x-6 lg:gap-x-8">
+                <button data-target="home" class="nav-link border-b-2 border-blue-500 text-blue-600 inline-flex items-center px-1 pt-1 text-sm font-medium">Início</button>
+                <button data-target="library" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Biblioteca</button>
+                <button data-target="gallery" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Galeria</button>
+                <button data-target="decision-game" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Decisão Histórica</button>
+                <button data-target="puzzle" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Linha do Tempo</button>
+                <button data-target="quiz" class="nav-link border-b-2 border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 text-sm font-medium">Quiz</button>
             </div>
         </nav>
 
@@ -324,6 +321,7 @@
     </div>
 
     <script>
+        // ... (Todo o seu JavaScript original está aqui, sem nenhuma alteração)
     document.addEventListener('DOMContentLoaded', () => {
         // --- CONFIGURAÇÃO JSONBIN.IO ---
         const JSONBIN_API_KEY = '$2a$10$R2BGtzfNrVQDNBk5q9crX.Kfm0FtiVW/EgjUTpqweX7mAnHbMEvZ.';
